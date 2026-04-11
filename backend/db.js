@@ -4,12 +4,12 @@ const db = mysql.createConnection({
   host: "localhost",
   user: "root",
   password: "Root@1693",
-  database: "EventSphere"
+  database: "eventsphere"
 });
 
 db.connect(err => {
-  if (err) console.log(err);
-  else console.log("MySQL Connected ✅");
+  if (err) throw err;
+  console.log("MySQL Connected");
 });
 
 module.exports = db;

@@ -1,13 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  @apply bg-gray-900 text-white;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+.input {
+  @apply w-full mb-4 p-2 rounded bg-gray-700 text-white;
+}
+
+button {
+  transition: all 0.3s;
+}
+
+button:hover {
+  box-shadow: 0 0 10px #a855f7;
+}
+
+.card {
+  @apply bg-gray-800 p-5 rounded-xl shadow-lg;
 }
