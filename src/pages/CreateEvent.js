@@ -1,10 +1,29 @@
 import { useState } from "react";
 import Layout from "../components/Layout";
+import { useNavigate } from "react-router-dom";
+import { useEffect } from "react";
 
 export default function CreateEvent() {
   const [data, setData] = useState({ name: "", date: "", venue: "", price: "", imageUrl: "" });
   const [loading, setLoading] = useState(false);
   const [preview, setPreview] = useState("");
+  const navigate = useNavigate();
+  useEffect(() => {
+  const user = JSON.parse(localStorage.getItem("user"));
+
+  // Not logged in → login page
+  if (!user) {
+    navigate("/login");
+    return;
+  }
+
+  // Not admin → block access
+  if (user.role !== "admin") {
+    alert("Only admin can create events");
+    navigate("/events");
+    return;
+  }
+}, []);
 
   const handleChange = (field, value) => {
     setData((prev) => ({ ...prev, [field]: value }));

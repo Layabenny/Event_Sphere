@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import Layout from "../components/Layout";
 import EventCard from "../components/EventCard";
 import EventDetail from "../components/EventDetail";
+import { useNavigate } from "react-router-dom";
 
 export default function Events() {
   const [events, setEvents] = useState([]);
   const [selectedEvent, setSelectedEvent] = useState(null); // for detail modal
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetch("http://localhost:5000/events")
@@ -42,10 +44,17 @@ export default function Events() {
     }
     // action === "book"
     const user = JSON.parse(localStorage.getItem("user"));
-    if (!user) {
-      alert("Please login to book a ticket.");
-      return;
-    }
+
+if (!user) {
+  navigate("/login");
+  return;
+}
+
+// 🔐 ADD ROLE CHECK HERE
+if (user.role !== "user") {
+  alert("Only users can book tickets");
+  return;
+}
     try {
       const res = await fetch("http://localhost:5000/book", {
         method: "POST",
@@ -72,6 +81,8 @@ export default function Events() {
       </Layout>
     );
   }
+
+
 
   return (
     <Layout>
