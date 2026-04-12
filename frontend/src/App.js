@@ -9,6 +9,8 @@ import { Navigate } from "react-router-dom";
 import AdminDashboard from "./pages/AdminDashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
 
+import Ticket from "./pages/Ticket";
+
 
 
 function App() {
@@ -28,7 +30,9 @@ function App() {
       </ProtectedRoute>
     } />
 
-    {/* 🔥 ALWAYS KEEP THIS LAST */}
+<Route path="/ticket" element={<Ticket />} />
+
+    {/* ALWAYS LAST */}
     <Route path="*" element={<Navigate to="/" />} />
   </Routes>
 </BrowserRouter>

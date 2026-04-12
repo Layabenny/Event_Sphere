@@ -7,9 +7,12 @@ export default function Register() {
 
   const register = async () => {
     await fetch("http://localhost:5000/register", {
-      method: "POST",
-      body: JSON.stringify(data)
-    });
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify(data)
+});
 
     alert("Registered!");
 

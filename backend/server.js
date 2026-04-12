@@ -166,6 +166,22 @@ const server = http.createServer((req, res) => {
     });
   }
 
+  else if (req.url === "/admin-stats" && req.method === "GET") {
+  db.query("SELECT COUNT(*) AS users FROM users", (err, u) => {
+    db.query("SELECT COUNT(*) AS events FROM events", (err, e) => {
+      db.query("SELECT COUNT(*) AS tickets FROM tickets", (err, t) => {
+
+        res.end(JSON.stringify({
+          users: u[0].users,
+          events: e[0].events,
+          tickets: t[0].tickets
+        }));
+
+      });
+    });
+  });
+}
+
   // ================= DEFAULT =================
   else {
     res.end("API Running 🚀");

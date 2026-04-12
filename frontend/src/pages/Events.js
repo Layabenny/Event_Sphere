@@ -9,6 +9,33 @@ export default function Events() {
       .then(setEvents);
   }, []);
 
+  const bookTicket = async (eventId) => {
+  const user = JSON.parse(localStorage.getItem("user"));
+
+  if (!user) {
+    alert("Please login first");
+    return;
+  }
+
+  const res = await fetch("http://localhost:5000/book", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      userId: user.id,
+      eventId
+    })
+  });
+
+  const data = await res.json();
+
+  // save QR
+  localStorage.setItem("qr", data.qr);
+
+  window.location.href = "/ticket";
+};
+
   return (
     <div className="min-h-screen p-6 bg-gray-900 text-white">
       <h2 className="text-3xl text-purple-500 mb-6">Explore Events</h2>
@@ -22,9 +49,11 @@ export default function Events() {
             <p className="text-gray-400">📍 {e.venue}</p>
             <p className="text-gray-400">🎟 ₹{e.price}</p>
 
-            <button className="mt-4 w-full bg-purple-600 p-2 rounded hover:bg-purple-700">
-              Book Ticket
-            </button>
+            <button
+  onClick={() => bookTicket(e.id)}
+  className="mt-4 w-full bg-purple-600 p-2 rounded hover:bg-purple-700">
+  Book Ticket
+</button>
           </div>
         ))}
       </div>
