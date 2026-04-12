@@ -5,7 +5,7 @@ const db = mysql.createConnection({
   user: process.env.root,
   password: process.env.GssxpWQKdSnlwKWYXScDRFLnAYYUZyVl,
   database: process.env.railway,
-  port: process.env.3306
+  port: process.env.DB_PORT
 });
 
 db.connect(err => {
