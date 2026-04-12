@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-gray-900 text-white;
+}
+
+.input {
+  @apply w-full mb-4 p-2 rounded bg-gray-700 text-white;
+}
+
+button {
+  transition: all 0.3s;
+}
+
+button:hover {
+  box-shadow: 0 0 10px #a855f7;
+}
+
+.card {
+  @apply bg-gray-800 p-5 rounded-xl shadow-lg;
+}

@@ -1,0 +1,145 @@
+const http = require("http");
+const url = require("url");
+const db = require("./db");
+const crypto = require("crypto");
+const QRCode = require("qrcode");
+
+// hash function
+function hashPassword(password) {
+  return crypto.createHash("sha256").update(password).digest("hex");
+}
+
+const server = http.createServer((req, res) => {
+
+  // CORS FIX (VERY IMPORTANT)
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  if (req.method === "OPTIONS") {
+    res.writeHead(200);
+    return res.end();
+  }
+
+  // ================= REGISTER =================
+  if (req.url === "/register" && req.method === "POST") {
+    let body = "";
+
+    req.on("data", chunk => {
+      body += chunk;
+    });
+
+    req.on("end", () => {
+      try {
+        const { name, email, password, role } = JSON.parse(body);
+
+        const hashed = hashPassword(password);
+
+        db.query(
+          "INSERT INTO users (name,email,password,role) VALUES (?,?,?,?)",
+          [name, email, hashed, role],
+          (err, result) => {
+            if (err) {
+              console.error(err);
+              res.end(JSON.stringify({ error: "DB Error" }));
+            } else {
+              res.end(JSON.stringify({ message: "Registered" }));
+            }
+          }
+        );
+      } catch (err) {
+        res.end(JSON.stringify({ error: "Invalid JSON" }));
+      }
+    });
+  }
+
+  // ================= LOGIN =================
+  else if (req.url === "/login" && req.method === "POST") {
+    let body = "";
+
+    req.on("data", chunk => {
+      body += chunk;
+    });
+
+    req.on("end", () => {
+      const { email, password } = JSON.parse(body);
+      const hashed = hashPassword(password);
+
+      db.query(
+        "SELECT * FROM users WHERE email=? AND password=?",
+        [email, hashed],
+        (err, result) => {
+          if (result && result.length > 0) {
+            res.end(JSON.stringify(result[0]));
+          } else {
+            res.end(JSON.stringify({ message: "Invalid login" }));
+          }
+        }
+      );
+    });
+  }
+
+  // ================= CREATE EVENT =================
+  else if (req.url === "/create-event" && req.method === "POST") {
+    let body = "";
+
+    req.on("data", chunk => {
+      body += chunk;
+    });
+
+    req.on("end", () => {
+      const { name, date, venue, price } = JSON.parse(body);
+
+      db.query(
+        "INSERT INTO events (name,date,venue,price) VALUES (?,?,?,?)",
+        [name, date, venue, price],
+        (err) => {
+          if (err) {
+            res.end(JSON.stringify({ error: "Error creating event" }));
+          } else {
+            res.end(JSON.stringify({ message: "Event created" }));
+          }
+        }
+      );
+    });
+  }
+
+  // ================= GET EVENTS =================
+  else if (req.url === "/events" && req.method === "GET") {
+    db.query("SELECT * FROM events", (err, result) => {
+      res.end(JSON.stringify(result));
+    });
+  }
+
+  // ================= BOOK TICKET =================
+  else if (req.url === "/book" && req.method === "POST") {
+    let body = "";
+
+    req.on("data", chunk => {
+      body += chunk;
+    });
+
+    req.on("end", async () => {
+      const { userId, eventId } = JSON.parse(body);
+
+      const qr = await QRCode.toDataURL(`user:${userId}-event:${eventId}`);
+
+      db.query(
+        "INSERT INTO tickets (user_id,event_id,qr) VALUES (?,?,?)",
+        [userId, eventId, qr],
+        () => {
+          res.end(JSON.stringify({ message: "Booked", qr }));
+        }
+      );
+    });
+  }
+
+  // ================= DEFAULT =================
+  else {
+    res.end("API Running 🚀");
+  }
+});
+
+server.listen(5000, () => {
+  console.log("Server running on http://localhost:5000 🚀");
+});
