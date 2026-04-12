@@ -6,20 +6,32 @@ import Dashboard from "./pages/Dashboard";
 import Events from "./pages/Events";
 import CreateEvent from "./pages/CreateEvent";
 import { Navigate } from "react-router-dom";
+import AdminDashboard from "./pages/AdminDashboard";
+import ProtectedRoute from "./components/ProtectedRoute";
+
+
 
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Home />} />   {/* default page */}
-        <Route path="*" element={<Navigate to="/" />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/events" element={<Events />} />
-        <Route path="/create" element={<CreateEvent />} />
-      </Routes>
-    </BrowserRouter>
+  <Routes>
+    <Route path="/" element={<Home />} />
+    <Route path="/login" element={<Login />} />
+    <Route path="/register" element={<Register />} />
+    <Route path="/dashboard" element={<Dashboard />} />
+    <Route path="/events" element={<Events />} />
+    <Route path="/create" element={<CreateEvent />} />
+
+    <Route path="/admin" element={
+      <ProtectedRoute role="admin">
+        <AdminDashboard />
+      </ProtectedRoute>
+    } />
+
+    {/* 🔥 ALWAYS KEEP THIS LAST */}
+    <Route path="*" element={<Navigate to="/" />} />
+  </Routes>
+</BrowserRouter>
   );
 }
 

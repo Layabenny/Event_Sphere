@@ -6,17 +6,35 @@ export default function Login() {
   const nav = useNavigate();
 
   const login = async () => {
+  try {
     const res = await fetch("http://localhost:5000/login", {
       method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
       body: JSON.stringify(data)
     });
+
     const result = await res.json();
 
     if (result.id) {
       localStorage.setItem("user", JSON.stringify(result));
-      nav("/dashboard");
-    } else alert("Invalid login");
-  };
+
+      // 🔥 ROLE BASED REDIRECT
+      if (result.role === "admin") {
+        nav("/admin");
+      } else {
+        nav("/dashboard");
+      }
+
+    } else {
+      alert(result.message || "Invalid login");
+    }
+
+  } catch (err) {
+    alert("Server error!");
+  }
+};
 
   return (
     <div className="min-h-screen flex items-center justify-center">

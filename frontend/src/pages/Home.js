@@ -13,9 +13,9 @@ export default function Home() {
 
       <div className="space-x-4">
         <Link to="/events"
-          className="bg-purple-600 px-6 py-3 rounded-lg hover:bg-purple-700">
-          Explore Events
-        </Link>
+  className="bg-purple-600 px-6 py-3 rounded-lg hover:bg-purple-700">
+  Explore Events
+</Link>
 
         <Link to="/login"
           className="border border-purple-500 px-6 py-3 rounded-lg hover:bg-purple-600">

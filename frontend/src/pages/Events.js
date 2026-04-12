@@ -1,6 +1,4 @@
 import { useEffect, useState } from "react";
-import Layout from "../components/Layout";
-import EventCard from "../components/EventCard";
 
 export default function Events() {
   const [events, setEvents] = useState([]);
@@ -11,26 +9,25 @@ export default function Events() {
       .then(setEvents);
   }, []);
 
-  const book = async (id) => {
-    const user = JSON.parse(localStorage.getItem("user"));
-
-    await fetch("http://localhost:5000/book", {
-      method: "POST",
-      body: JSON.stringify({ userId: user.id, eventId: id })
-    });
-
-    alert("Ticket Booked 🎉");
-  };
-
   return (
-    <Layout>
-      <h2 className="text-3xl mb-6 text-purple-500">Events</h2>
+    <div className="min-h-screen p-6 bg-gray-900 text-white">
+      <h2 className="text-3xl text-purple-500 mb-6">Explore Events</h2>
 
-      <div className="grid grid-cols-3 gap-6">
+      <div className="grid md:grid-cols-3 gap-6">
         {events.map(e => (
-          <EventCard key={e.id} event={e} onBook={book} />
+          <div key={e.id} className="bg-gray-800 p-5 rounded-xl shadow-lg">
+            <h3 className="text-xl font-bold">{e.name}</h3>
+
+            <p className="text-gray-400 mt-2">📅 {e.date}</p>
+            <p className="text-gray-400">📍 {e.venue}</p>
+            <p className="text-gray-400">🎟 ₹{e.price}</p>
+
+            <button className="mt-4 w-full bg-purple-600 p-2 rounded hover:bg-purple-700">
+              Book Ticket
+            </button>
+          </div>
         ))}
       </div>
-    </Layout>
+    </div>
   );
 }

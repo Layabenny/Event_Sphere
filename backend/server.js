@@ -6,7 +6,7 @@ const QRCode = require("qrcode");
 
 // hash function
 function hashPassword(password) {
-  return crypto.createHash("sha256").update(password).digest("hex");
+  return crypto.createHash("sha256").update(String(password)).digest("hex");
 }
 
 const server = http.createServer((req, res) => {
@@ -23,52 +23,79 @@ const server = http.createServer((req, res) => {
 
   // ================= REGISTER =================
   if (req.url === "/register" && req.method === "POST") {
-    let body = "";
+  let body = "";
 
-    req.on("data", chunk => {
-      body += chunk;
-    });
+  req.on("data", chunk => {
+    body += chunk;
+  });
 
-    req.on("end", () => {
-      try {
-        const { name, email, password, role } = JSON.parse(body);
+  req.on("end", () => {
+    console.log("REGISTER BODY:", body); // 🔥 debug
 
-        const hashed = hashPassword(password);
+    try {
+      const data = JSON.parse(body);
 
-        db.query(
-          "INSERT INTO users (name,email,password,role) VALUES (?,?,?,?)",
-          [name, email, hashed, role],
-          (err, result) => {
-            if (err) {
-              console.error(err);
-              res.end(JSON.stringify({ error: "DB Error" }));
-            } else {
-              res.end(JSON.stringify({ message: "Registered" }));
-            }
-          }
-        );
-      } catch (err) {
-        res.end(JSON.stringify({ error: "Invalid JSON" }));
+      const { name, email, password, role } = data;
+
+      // ✅ validation
+      if (!name || !email || !password) {
+        return res.end(JSON.stringify({ error: "All fields required" }));
       }
-    });
-  }
+
+      const hashed = hashPassword(password);
+
+      db.query(
+        "INSERT INTO users (name,email,password,role) VALUES (?,?,?,?)",
+        [name, email, hashed, role || "user"],
+        (err) => {
+          if (err) {
+            console.error(err);
+            return res.end(JSON.stringify({ error: "DB Error" }));
+          }
+
+          res.end(JSON.stringify({ message: "Registered Successfully" }));
+        }
+      );
+
+    } catch (err) {
+      console.error(err);
+      res.end(JSON.stringify({ error: "Invalid JSON" }));
+    }
+  });
+}
 
   // ================= LOGIN =================
   else if (req.url === "/login" && req.method === "POST") {
-    let body = "";
+  let body = "";
 
-    req.on("data", chunk => {
-      body += chunk;
-    });
+  req.on("data", chunk => {
+    body += chunk;
+  });
 
-    req.on("end", () => {
-      const { email, password } = JSON.parse(body);
+  req.on("end", () => {
+    console.log("LOGIN BODY:", body); // 🔥 debug
+
+    try {
+      const data = JSON.parse(body);
+
+      const { email, password } = data;
+
+      // ✅ validation
+      if (!email || !password) {
+        return res.end(JSON.stringify({ error: "Missing fields" }));
+      }
+
       const hashed = hashPassword(password);
 
       db.query(
         "SELECT * FROM users WHERE email=? AND password=?",
         [email, hashed],
         (err, result) => {
+          if (err) {
+            console.error(err);
+            return res.end(JSON.stringify({ error: "DB Error" }));
+          }
+
           if (result && result.length > 0) {
             res.end(JSON.stringify(result[0]));
           } else {
@@ -76,8 +103,13 @@ const server = http.createServer((req, res) => {
           }
         }
       );
-    });
-  }
+
+    } catch (err) {
+      console.error(err);
+      res.end(JSON.stringify({ error: "Invalid JSON" }));
+    }
+  });
+}
 
   // ================= CREATE EVENT =================
   else if (req.url === "/create-event" && req.method === "POST") {
